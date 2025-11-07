@@ -2,11 +2,14 @@
 /*----------------------------
   Product Type 2
  ----------------------------*/
-function grogin_product_type2($stockprogressbar = '', $stockstatus = '', $shippingclass = '', $countdown = '', $shortdesc = ''){
+function grogin_product_type2($stockprogressbar = '', $stockstatus = '', $shippingclass = '', $countdown = '', $product_type = '', $shortdesc = '', $product_sku = '', $productattributes = ''){
 	global $product;
 	global $post;
 	global $woocommerce;
 	
+	if($product_type != 'type2') {
+		return;
+	}
 	
 	$output = '';
 	
@@ -73,7 +76,11 @@ function grogin_product_type2($stockprogressbar = '', $stockstatus = '', $shippi
 		$output .= grogin_loop_add_to_cart($id, 'product_type2');
        
 		$output .= '</div><!-- thumbnail-wrapper -->';
-	
+		
+		ob_start();
+		do_action('grogin_after_shop_loop_item_image');
+		$output .= ob_get_clean();
+		
 		$output .= '<div class="content-wrapper">';
 		$output .= '<div class="product-heading">';
 		
@@ -105,10 +112,15 @@ function grogin_product_type2($stockprogressbar = '', $stockstatus = '', $shippi
 		$output .= '</div><!-- product-inner -->';
 		
 		ob_start();
-		do_action('grogin_product_box_footer', $stockprogressbar, $stockstatus, $shippingclass, $countdown);
+		do_action('grogin_product_box_footer', $stockprogressbar, $stockstatus, $shippingclass, $countdown, $product_sku, $productattributes);
 		$output .= ob_get_clean();
 		
 		$output .= '</div><!-- product-wrapper -->';
 		
-	return $output;
+		ob_start();
+		do_action('grogin_after_product_box');
+		$output .= ob_get_clean();
+		
+	echo $output;
 }
+add_action('klb_product_box','grogin_product_type2', 10, 7); 

@@ -189,3 +189,7 @@ body .site-drawer {
 .klb-status-error {
     color: red;
 }
+
+.fixed .column-taxonomy-location {
+    width: 14%;
+}

@@ -107,5 +107,9 @@ function grogin_product_type_list(){
 		
 		$output .= '</div><!-- product-wrapper -->';
 		
+		ob_start();
+		do_action('grogin_after_product_box');
+		$output .= ob_get_clean();
+		
 	return $output;
 }

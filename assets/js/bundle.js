@@ -10,7 +10,6 @@
       this.themeModalSelector();
       this.themeDrawerAnimation();
       this.themeMobileMenu();
-      this.themeMobileSort();
       this.themeMyAccountMenu();
       this.minicartmobile();
 	  this.themeCategoriesDrawer();
@@ -136,9 +135,12 @@
         const categoriesClose = container.querySelector('.close-button');
         const categoriesOverlay = container.querySelector('.categories-holder-overlay');
         const hasChild = categoriesMenu.querySelectorAll('.menu-item-has-children');
-        hasChild[0].classList.add('focus');
 
-        if (hasChild !== null) {
+
+        if (hasChild.length !== 0) {
+
+          hasChild[0].classList.add('focus');
+
           for ( var i = 0; i < hasChild.length; i++ ) {
             const self = hasChild[i];
 
@@ -337,20 +339,6 @@
         }
       }
     },
-    themeMobileSort() {
-      const button = document.querySelector('.sorting-button');
-
-      if (button !== null) {
-        const wrapper = document.querySelector('.shop-sorting-wrapper');
-
-        if (wrapper !== null) {
-          button.addEventListener('click', (e) => {
-            e.preventDefault();
-            wrapper.classList.toggle('active');
-          })
-        }
-      }
-    },
     themeMyAccountMenu() {
       const button = document.querySelector('.user-menu-toggle a');
       const accountMenu = document.querySelector('.my-account-navigation');
@@ -387,7 +375,8 @@
           for ( var i = 0; i < subMenu.length; i++ ) {
             const self = subMenu[i];
 
-            self.addEventListener('click', (event) => {
+			const subMenuLink = self.querySelector(':scope > a');
+            subMenuLink.addEventListener('click', (event) => {
               event.preventDefault();
               if (event.target.closest('LI').classList.contains('active')) {
                 event.target.closest('LI').classList.remove("active");

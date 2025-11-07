@@ -38,7 +38,7 @@ $current_user = wp_get_current_user();
 		</div><!-- user-menu-toggle -->
 	</div><!-- my-account-user -->
 	<div class="my-account-inner">
-		<div class="my-account-navigation" aria-label="<?php esc_html_e( 'Account pages', 'bevesi' ); ?>">
+		<div class="my-account-navigation" aria-label="<?php esc_html_e( 'Account pages', 'grogin' ); ?>">
 			<ul>
 				<?php foreach ( wc_get_account_menu_items() as $endpoint => $label ) : ?>
 					<li class="<?php echo wc_get_account_menu_item_classes( $endpoint ); ?>">

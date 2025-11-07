@@ -24,9 +24,9 @@ function grogin_product_image(){
 	$size = get_theme_mod( 'grogin_product_image_size', array( 'width' => '', 'height' => '') );
 
 	if($size['width'] && $size['height']){
-		$image = $product->get_image(array( $size['width'], $size['height'] ));
+		$image = $product->get_image(array( $size['width'], $size['height'] ), array('class' => 'wp-post-image'));
 	} else {
-		$image = $product->get_image();
+		$image = $product->get_image('woocommerce_thumbnail',array('class' => 'wp-post-image'));
 	}
 
 	return $image;
@@ -41,8 +41,33 @@ function grogin_product_second_image(){
 	
 	$product_image_ids = $product->get_gallery_image_ids();
 	$size = get_theme_mod( 'grogin_product_image_size', array( 'width' => '', 'height' => '') );
-			
-	if($product_image_ids && get_theme_mod('grogin_product_box_gallery') == 1){
+	
+	if(get_theme_mod('grogin_product_box_gallery') == 'zoom' || grogin_ft() == 'productbox_zoom'){
+		echo '<div class="product-box-image-zoom">';
+		echo '<a class="product-zoom" href="'.get_permalink().'">';
+		echo grogin_product_image();
+		echo '</a>';
+		echo '</div>';
+	} elseif($product_image_ids && get_theme_mod('grogin_product_box_gallery') == 'flip' || grogin_ft() == 'productbox_flip'){
+		echo '<a href="'.get_permalink().'" class="product-thumbnail">';
+		echo '<div class="product-second-image">';
+		
+		$gallery_count = 1;	
+		foreach( $product_image_ids as $product_image_id ){
+			if($gallery_count == 1){	
+				if($size['width'] && $size['height']){
+					echo wp_get_attachment_image($product_image_id, array( $size['width'], $size['height'] ));
+				} else {
+					echo  wp_get_attachment_image($product_image_id, 'full');
+				}
+			}	
+			$gallery_count++;
+		}		
+	
+		echo '</div><!-- product-second-image -->';
+		echo grogin_product_image();
+		echo '</a>';
+	} elseif($product_image_ids && get_theme_mod('grogin_product_box_gallery') == 'slider' || grogin_ft() == 'productbox_slider'){
 		
 		wp_enqueue_script( 'grogin-hoverslider');
 		
@@ -64,12 +89,25 @@ function grogin_product_second_image(){
 		}
 		echo '</div><!-- product-gallery -->';
 		echo '</a>';
+		
 	} else {
-		echo '<a href="'.get_permalink().'" class="product-thumbnail product-hover-gallery">';
-		echo grogin_product_image();
-		echo '</a>';
+		if(get_theme_mod('grogin_product_box_variable') == '1' || grogin_ft() == 'box_variable' || isset( $_REQUEST['klb-product-box-variable'])){
+			echo '<div class="images">';
+			echo '<div class="woocommerce-product-gallery__image">';
+			echo '<a href="'.get_permalink().'"></a>';
+			echo '<a href="'.get_permalink().'" class="product-thumbnail product-hover-gallery">';
+			echo grogin_product_image();
+			echo '</a>';
+			echo '</div>';
+			echo '</div>';
+		} else {
+			echo '<a href="'.get_permalink().'" class="product-thumbnail product-hover-gallery">';
+			echo grogin_product_image();
+			echo '</a>';
+		}
 	}
 }
+
 
 /*************************************************
 ## Sale Percentage
@@ -210,17 +248,35 @@ remove_action( 'woocommerce_before_main_content', 'woocommerce_breadcrumb', 20 )
 
 remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_related_products',20);
 remove_action( 'woocommerce_after_single_product', 'woocommerce_output_related_products',10);
-add_action( 'woocommerce_after_single_product_summary', 'grogin_related_products', 20);
+add_action( 'woocommerce_after_single_product_summary', 'grogin_related_products', 20 );
 function grogin_related_products(){
-	$related_column = get_theme_mod('grogin_shop_related_post_column') ? get_theme_mod('grogin_shop_related_post_column') : '4';
-    woocommerce_related_products( array('posts_per_page' => $related_column, 'columns' => $related_column));
+	$related_column = get_theme_mod('grogin_shop_related_post_column');
+	$related_column = $related_column ? (int) $related_column : 4;
+
+	woocommerce_related_products( array(
+		'posts_per_page' => $related_column,
+		'columns'        => $related_column
+	));
 }
 
+/*----------------------------
+  Cross Sells Columns
+ ----------------------------*/
 remove_action( 'woocommerce_cart_collaterals', 'woocommerce_cross_sell_display');
-add_action( 'woocommerce_after_cart', 'woocommerce_cross_sell_display', 20);
-add_filter( 'woocommerce_cross_sells_columns', 'grogin_change_cross_sells_columns' );
-function grogin_change_cross_sells_columns( $columns ) {
-	return 4;
+add_action( 'woocommerce_after_cart', 'grogin_change_cross_sells_columns', 20);
+function grogin_change_cross_sells_columns() {
+	$crosssells = get_theme_mod('grogin_cross_sells_column') ? get_theme_mod('grogin_cross_sells_column') : '4';
+	woocommerce_cross_sell_display($crosssells, $crosssells);
+}
+
+/*----------------------------
+  Upsell Columns
+ ----------------------------*/
+add_filter( 'woocommerce_upsell_display_args', 'grogin_change_number_related_products', 20 );
+function grogin_change_number_related_products( $args ) {
+	$args['posts_per_page'] = get_theme_mod('grogin_upsell_column');
+	$args['columns'] = get_theme_mod('grogin_upsell_column');
+	return $args;
 }
 
 /*-------------------------------------------
@@ -268,6 +324,14 @@ $reorder_single = get_theme_mod( 'grogin_shop_single_reorder',
 		
 	) 
 );
+
+if(grogin_ft() == 'progressbar'){
+	array_splice($reorder_single, 6, 0, 'grogin_product_stock_progress_bar');
+}
+
+if(grogin_ft() == 'countdown'){
+	array_splice($reorder_single, 5, 0, 'grogin_product_time_countdown');
+}
 
 if($reorder_single){
 	remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_title', 5 );
@@ -354,8 +418,9 @@ function grogin_poor_stock_status($stockprogressbar = '', $stockstatus = ''){
 	$managestock = $product->managing_stock();
 	$stock_quantity = $product->get_stock_quantity();
 	$stock_format = esc_html__('Only %s left in stock','grogin');
+	$low_stock_amount = wc_get_low_stock_amount($product);
 
-	if(get_theme_mod('grogin_product_box_poor_stock') == '1' && $managestock && $stock_quantity < 10) {
+	if(get_theme_mod('grogin_product_box_poor_stock') == '1' && $managestock && $stock_quantity < $low_stock_amount) {
 		$output .= '<div class="product-stock text-red-600"><span class="text-11 fw-bold text-uppercase">'.sprintf($stock_format, $stock_quantity).'</span></div>';
 	} else {
 		if($stock_status == 'instock' && $stock_text['availability']){
@@ -369,27 +434,65 @@ function grogin_poor_stock_status($stockprogressbar = '', $stockstatus = ''){
 }
 add_action('grogin_product_box_footer', 'grogin_poor_stock_status', 15, 2);
 
+/*************************************************
+## Product SKU 
+*************************************************/
+function grogin_product_sku($stockprogressbar = '', $stockstatus = '', $shippingclass = '', $countdown = '', $product_sku = ''){
+
+	if($product_sku != 'true'){
+		return;
+	}
+	
+	global $product;
+
+	if ( wc_product_sku_enabled() && ( $product->get_sku() || $product->is_type( 'variable' ) ) ){
+		echo '<span class="sku_wrapper">'.esc_html__( 'SKU:', 'grogin' ).'<span class="sku">'.esc_html($product->get_sku()).'</span></span>';
+	}
+}
+add_action('grogin_product_box_footer', 'grogin_product_sku', 15, 5);
+
+
+/*************************************************
+## Product Attributes
+*************************************************/
+function grogin_product_attributes($stockprogressbar = '', $stockstatus = '', $shippingclass = '', $countdown = '', $product_sku = '', $productattributes = ''){
+	if($productattributes != 'true'){
+		return;
+	}
+	
+	global $product;
+	
+	echo '<div class="klb-product-attributes">';
+	wc_display_product_attributes( $product );
+	echo '</div>';
+}
+add_action('grogin_product_box_footer', 'grogin_product_attributes', 15, 6);
+
 /*----------------------------
   Add my owns Product Box
  ----------------------------*/
 function grogin_shop_box () {
 	
 	$postview  = isset( $_POST['shop_view'] ) ? $_POST['shop_view'] : '';
+	$stockprogressbar = get_theme_mod('grogin_product_box_stock_progress_bar') == 1 || grogin_ft() == 'progressbar' ? 'true' : '';
+	$stockstatus = get_theme_mod('grogin_product_box_stock_status') == 1 || grogin_ft() == 'stock_status' ? 'true' : '';
+	$shippingclass = get_theme_mod('grogin_product_box_shipping_class') == 1 || grogin_ft() == 'box_shipping' ? 'true' : '';
+	$countdown = get_theme_mod('grogin_product_box_countdown') == 1 || grogin_ft() == 'box_countdown' ? 'true' : '';
+	$product_sku = get_theme_mod('grogin_product_box_sku') == 1 || grogin_ft() == 'box_sku' ? 'true' : '';
+	$productattributes = get_theme_mod('grogin_product_box_attributes') == 1 || grogin_ft() == 'product_attributes' ? 'true' : '';
+	$product_type = isset( $_GET['box_type'] ) ? sanitize_text_field($_GET['box_type']) : get_theme_mod('grogin_product_box_type', 'type1');
 	
-	$stockprogressbar = get_theme_mod('grogin_product_box_stock_progress_bar') == 1 ? 'true' : '';
-	$stockstatus = get_theme_mod('grogin_product_box_stock_status') == 1 ? 'true' : '';
-	$shippingclass = get_theme_mod('grogin_product_box_shipping_class') == 1 ? 'true' : '';
-	$countdown = get_theme_mod('grogin_product_box_countdown') == 1 ? 'true' : '';
-
+	$output = '';
+	
 	if(grogin_shop_view() == 'list_view' || $postview == 'list_view') {
 		echo grogin_product_type_list();
-	} else if(get_theme_mod('grogin_product_box_type') == 'type3'){
-		echo grogin_product_type3($stockprogressbar, $stockstatus, $shippingclass, $countdown);
-	} elseif (get_theme_mod('grogin_product_box_type') == 'type2'){
-		echo grogin_product_type2($stockprogressbar, $stockstatus, $shippingclass, $countdown);
 	} else {
-		echo grogin_product_type1($stockprogressbar, $stockstatus, $shippingclass, $countdown);
+		ob_start();
+		do_action( 'klb_product_box', $stockprogressbar, $stockstatus, $shippingclass, $countdown, $product_type, $product_sku, $productattributes);
+		$output .= ob_get_clean();	
 	}
+	
+	echo $output;
 }
 
 /*************************************************
@@ -648,9 +751,9 @@ add_filter( 'woocommerce_layered_nav_term_html', 'grogin_woocommerce_layered_nav
 *************************************************/
 function grogin_body_classes( $classes ) {
 
-	if( get_theme_mod('grogin_shop_width') == 'wide' || grogin_get_option() == 'wide' && is_shop()) { 
+	if( is_shop() && get_theme_mod('grogin_shop_width') == 'wide' || grogin_get_option() == 'wide') { 
 		$classes[] = 'shop-wide';
-	}elseif( get_theme_mod('grogin_single_full_width') == 1 || grogin_get_option() == 'wide' && is_product()) { 
+	}elseif( is_product() && get_theme_mod('grogin_single_full_width') == 1 || grogin_get_option() == 'wide') { 
 		$classes[] = 'shop-wide';
 	} else {
 		$classes[] = '';
@@ -667,14 +770,14 @@ if(get_theme_mod('grogin_stock_quantity',0) != 1){
 add_filter( 'woocommerce_get_availability', 'grogin_custom_get_availability', 1, 2);
 function grogin_custom_get_availability( $availability, $_product ) {
     
-    // Change In Stock Text
-    if ( $_product->is_in_stock() ) {
-        $availability['availability'] = esc_html__('In Stock', 'grogin');
-    }
-    // Change Out of Stock Text
-    if ( ! $_product->is_in_stock() ) {
-        $availability['availability'] = esc_html__('Out of stock', 'grogin');
-    }
+	if(! $_product->is_in_stock()){
+		$availability['availability'] = esc_html__('Out of stock', 'grogin');
+	} elseif ( $_product->is_on_backorder( 1 ) ) {
+		$availability['availability'] = esc_html__('Available on backorder', 'grogin');
+	} elseif ($_product->is_in_stock()){
+		$availability['availability'] = esc_html__('In Stock', 'grogin');
+	}
+
     return $availability;
 }
 }

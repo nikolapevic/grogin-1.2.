@@ -12,12 +12,14 @@
  *
  * @see         https://docs.woocommerce.com/document/template-structure/
  * @package     WooCommerce\Templates
- * @version     3.6.0
+ * @version     9.7.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+$id_suffix = wp_unique_id();
 
 ?>
 <?php if(!class_exists('grogin_Elementor_Addons')){ ?>
@@ -29,7 +31,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="sorting-products">
 		<span><?php esc_html_e('Sort:','grogin'); ?></span>
 		<form class="woocommerce-ordering" method="get">
-			<select name="orderby" class="orderby" aria-label="<?php esc_attr_e( 'Shop order', 'grogin' ); ?>">
+			<?php if ( $use_label ) : ?>
+				<label for="woocommerce-orderby-<?php echo esc_attr( $id_suffix ); ?>"><?php echo esc_html__( 'Sort by', 'grogin' ); ?></label>
+			<?php endif; ?>
+			<select
+				name="orderby"
+				class="orderby"
+				<?php if ( $use_label ) : ?>
+					id="woocommerce-orderby-<?php echo esc_attr( $id_suffix ); ?>"
+				<?php else : ?>
+					aria-label="<?php esc_attr_e( 'Shop order', 'grogin' ); ?>"
+				<?php endif; ?>
+			>
 				<?php foreach ( $catalog_orderby_options as $id => $name ) : ?>
 					<option value="<?php echo esc_attr( $id ); ?>" <?php selected( $orderby, $id ); ?>><?php echo esc_html( $name ); ?></option>
 				<?php endforeach; ?>

@@ -36,6 +36,9 @@ jQuery(document).ready(function($) {
 			
 			groginThemeModule.productquantity();
 
+			$(".social-container a").jqss({
+		        url:$('.social-container').attr('data-url'),
+		    });
 			
 			$("form.cart.grouped_form .input-text.qty").attr("value", "0");
 

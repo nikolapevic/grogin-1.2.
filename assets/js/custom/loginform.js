@@ -26,6 +26,12 @@
 				}
 			  });
 			}
+			
+			if(window.location.hash == '#register'){
+				$( '.login-page-tab li a' ).removeClass();
+				$( '.login-page-tab li:last-child a' ).addClass( 'active' );
+				 form.classList.toggle( 'show-register-form' );
+			}
 		}
 	}
 	

@@ -54,9 +54,10 @@ if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_
 			<?php if( get_theme_mod( 'grogin_shop_layout' ) == 'full-width' || grogin_get_option() == 'full-width') { ?>
 				<div class="row content-wrapper row-reverse mt-10 sm-mt-20 md-mt-30">
 					<div id="primary" class="col col-12 col-lg-12 primary-column">
-						<?php do_action('klb_before_products'); ?>
-						
+
 						<?php get_template_part( 'includes/woocommerce/banner' ); ?>
+
+						<?php do_action('klb_before_products'); ?>
 						
 						<?php
 						if ( woocommerce_product_loop() ) {
@@ -115,9 +116,9 @@ if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_
 			<?php } elseif( get_theme_mod( 'grogin_shop_layout' ) == 'right-sidebar' || grogin_get_option() == 'right-sidebar') { ?>
 				<div class="row content-wrapper row-reverse mt-10 sm-mt-20 md-mt-30 sidebar-right">
 					<div id="primary" class="col col-12 col-lg-9 primary-column">
-						<?php do_action('klb_before_products'); ?>
-						
 						<?php get_template_part( 'includes/woocommerce/banner' ); ?>
+
+						<?php do_action('klb_before_products'); ?>
 						
 						<?php
 						if ( woocommerce_product_loop() ) {
@@ -174,9 +175,9 @@ if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_
 					<div class="row content-wrapper row-reverse mt-10 sm-mt-20 md-mt-30 sidebar-left">
 						
 						<div id="primary" class="col col-12 col-lg-9 primary-column">
-							<?php do_action('klb_before_products'); ?>
-							
 							<?php get_template_part( 'includes/woocommerce/banner' ); ?>
+	
+							<?php do_action('klb_before_products'); ?>
 						
 							<?php
 							if ( woocommerce_product_loop() ) {
@@ -231,9 +232,9 @@ if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_
 				<?php } else { ?>
 					<div class="row content-wrapper row-reverse mt-10 sm-mt-20 md-mt-30 sidebar-left">
 						<div id="primary" class="col col-12 col-lg-12 primary-column">
-							<?php do_action('klb_before_products'); ?>
-							
 							<?php get_template_part( 'includes/woocommerce/banner' ); ?>
+	
+							<?php do_action('klb_before_products'); ?>
 							
 							<?php
 							if ( woocommerce_product_loop() ) {

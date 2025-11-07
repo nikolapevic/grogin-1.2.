@@ -1,7 +1,7 @@
 (function ($) {
   "use strict";
 
-	$(document).on('groginSinglePageInit', function () {
+	$(document).on('groginSinglePageInit groginShopPageInit', function () {
 		groginThemeModule.variationform();
 	});
 

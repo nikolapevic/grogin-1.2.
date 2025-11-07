@@ -56,12 +56,12 @@
 				  {
 					breakpoint: 1280,
 					settings: {
-					  slidesToShow: slide_items <= 6 ? slide_items : 5
+					  slidesToShow: slide_itemsTablet ? slide_itemsTablet : (slide_items <= 4 ? slide_items : 3)
 					}
 				  }, {
 					breakpoint: 1200,
 					settings: {
-					  slidesToShow: slide_items <= 5 ? slide_items : 4
+					  slidesToShow: slide_itemsTablet ? slide_itemsTablet : (slide_items <= 4 ? slide_items : 3)
 					}
 				  }, {
 					breakpoint: 1024,

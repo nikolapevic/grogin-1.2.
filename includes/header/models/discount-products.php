@@ -39,9 +39,8 @@ if ( ! function_exists( 'grogin_discount_products' ) ) {
 						}
 						
 						if(get_theme_mod('grogin_header_products_tab_on_sale') == '1'){
-							$args['meta_key'] = '_sale_price';
-							$args['meta_value'] = array('');
-							$args['meta_compare'] = 'NOT IN';
+						    $args['post__in'] = wc_get_product_ids_on_sale();
+							
 						}
 
 						$loop = new \WP_Query( $args );

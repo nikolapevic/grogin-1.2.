@@ -15,9 +15,11 @@
 							  <p class="text-13 lh-base text-gray-500"><?php echo grogin_sanitize_data($c['category_desc']); ?></p>
 							</div><!-- entry-content -->
 						  </div><!-- entry-body -->
+						  <?php if($c['category_button_url']){ ?>
 						  <div class="entry-footer d-flex flex-wrap align-items-center gap-3">
 							<a href="<?php echo esc_url($c['category_button_url']); ?>" class="btn btn-white xs rounded icon-right"><?php echo esc_html($c['category_button_title']); ?><i class="klb-icon-move-right"></i></a>
 						  </div><!-- entry-footer -->
+						  <?php } ?>
 						</div><!-- entry-inner -->
 					</div><!-- entry-wrapper -->
 					<div class="entry-media">

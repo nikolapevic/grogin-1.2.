@@ -17,7 +17,7 @@
 				$(this).on( 'click', function(event) {
 				  var qty_input = self.find( '.input-text.qty' );
 				  if ( $(qty_input).prop('disabled') ) return;
-				  var qty_step = parseFloat($(qty_input).attr('step'));
+				  var qty_step = $(qty_input).attr('step') ? parseFloat($(qty_input).attr('step')) : 1;
 				  var qty_min = parseFloat($(qty_input).attr('min'));
 				  var qty_max = parseFloat($(qty_input).attr('max'));
 
